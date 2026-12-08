@@ -14,7 +14,6 @@ async def web_server():
 
 
 
-# Jishu Developer 
-# Don't Remove Credit 🥺
-# Telegram Channel @Madflix_Bots
-# Developer @JishuDeveloper
+# Shreeji Developer 
+# Telegram Channel @Cosmic_Bots
+# Developer @Prince_Vegeta_36
