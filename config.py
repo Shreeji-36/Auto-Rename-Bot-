@@ -19,7 +19,7 @@ class Config(object):
  
     # other configs
     ADMIN_URL = "https://t.me/Prince_Vegeta_36"
-    DUMP_CHANNEL = os.environ.get("DUMP_CHANNEL", "-1002257657458")
+    DUMP_CHANNEL = os.environ.get("DUMP_CHANNEL", "-1003723410492")
     DUMP = True
     BOT_UPTIME  = time.time()
     START_PIC   = os.environ.get("START_PIC", "https://ibb.co/Cs0zsrCn")
