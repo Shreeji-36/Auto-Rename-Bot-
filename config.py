@@ -22,7 +22,7 @@ class Config(object):
     DUMP_CHANNEL = os.environ.get("DUMP_CHANNEL", "-1003723410492")
     DUMP = True
     BOT_UPTIME  = time.time()
-    START_PIC   = os.environ.get("START_PIC", "https://ibb.co/Cs0zsrCn")
+    START_PIC   = os.environ.get("START_PIC", "https://i.ibb.co/ksKJ42nK/979e950d-1d6c-4123-ae7c-efc8bcf9add7.jpg")
     LEADERBOARD_PIC = os.environ.get("LEADERBOARD_PIC", "https://ibb.co/RGx4RmDg")
     OWNER_ID = int(os.environ.get("OWNER_ID", "7355641270"))
     SUPPORT_CHAT = int(os.environ.get("SUPPORT_CHAT", "-1004471211370"))
