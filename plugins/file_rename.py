@@ -24,7 +24,7 @@ from config import Config
 from functools import wraps
 from os import makedirs
 
-Semaphore = asyncio.Semaphore(3)  # Fixed: Should be asyncio.Semaphore
+Semaphore = asyncio.Semaphore(Config.MAX_PARALLEL)   # files handled at the same time (free server: keep it at 1)
 chat_data_cache = {}
 ADMIN_URL = Config.ADMIN_URL
 FSUB_PIC = Config.FSUB_PIC
@@ -413,7 +413,7 @@ def extract_episode_number(filename):
         r'Multi(?:audio)?',
         r'Dual(?:audio)?',
     ]
-    quality_pattern_for_exclusion = r'(?:' + '|'.join([f'(?:[\s._-]*{ind})' for ind in quality_and_year_indicators]) + r')'
+    quality_pattern_for_exclusion = r'(?:' + '|'.join([rf'(?:[\s._-]*{ind})' for ind in quality_and_year_indicators]) + r')'
 
     patterns = [
         re.compile(r'S\d+[.-_]?E(\d+)', re.IGNORECASE),
@@ -482,7 +482,7 @@ def extract_season_number(filename):
         r'Multi(?:audio)?',
         r'Dual(?:audio)?',
     ]
-    quality_pattern_for_exclusion = r'(?:' + '|'.join([f'(?:[\s._-]*{ind})' for ind in quality_and_year_indicators]) + r')'
+    quality_pattern_for_exclusion = r'(?:' + '|'.join([rf'(?:[\s._-]*{ind})' for ind in quality_and_year_indicators]) + r')'
 
 
     patterns = [
@@ -611,6 +611,7 @@ async def auto_rename_files(client, message):
     async with Semaphore:
         # Initialize variables at the start to avoid UnboundLocalError
         msg = None 
+        ph_path = None
         download_path = None
         metadata_path = None
         output_path = None
@@ -648,6 +649,18 @@ async def auto_rename_files(client, message):
             if not file_name:
                 await message.reply_text("Could not determine file name.")
                 return
+
+            # --- protect the small free server: size limit + enough free disk for download + converted copy
+            if Config.MAX_FILE_SIZE and file_size and file_size > Config.MAX_FILE_SIZE:
+                await message.reply_text(
+                    f"❌ This file is {humanbytes(file_size)}. The limit on this server is {humanbytes(Config.MAX_FILE_SIZE)}.")
+                return
+            try:
+                if file_size and shutil.disk_usage(".").free < file_size * 2.2:
+                    await message.reply_text("❌ The server disk is too full for this file right now. Please try again in a few minutes.")
+                    return
+            except Exception:
+                pass
 
             if file_id in renaming_operations:
                 if (datetime.now() - renaming_operations[file_id]).seconds < 10:
@@ -930,11 +943,15 @@ async def auto_rename_files(client, message):
             await msg.delete()
 
         except Exception as e:
-            await msg.edit(f"❌ Eʀʀᴏʀ ᴅᴜʀɪɴɢ ʀᴇɴᴀᴍɪɴɢ: {str(e)}")
-            raise
+            logger.exception("rename failed")
+            if msg:                                    # msg is None when the error happened before it was created
+                try:
+                    await msg.edit(f"❌ Eʀʀᴏʀ ᴅᴜʀɪɴɢ ʀᴇɴᴀᴍɪɴɢ: {str(e)}")
+                except Exception:
+                    pass
         finally:
             # Clean up files
-            for path in [download_path, metadata_path]:
+            for path in [download_path, metadata_path, output_path, ph_path]:
                 if path and os.path.exists(path):
                     try:
                         os.remove(path)
