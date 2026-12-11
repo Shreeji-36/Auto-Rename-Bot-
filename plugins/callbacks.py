@@ -5,7 +5,7 @@ import random
 import string 
 import requests
 from datetime import datetime, timedelta
-from pyromod import listen
+from helper.listen import ListenCancelled        # client.listen() lives in helper/listen.py now
 from pyrogram import Client, filters
 from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup
 from helper.database import rexbots
@@ -376,6 +376,8 @@ async def cb_handler(client, query: CallbackQuery):
                         [InlineKeyboardButton("Hᴏᴍᴇ", callback_data="home"), InlineKeyboardButton("Bᴀᴄᴋ", callback_data="verify_settings")]
                     ])
                 )
+            except ListenCancelled:
+                await query.message.reply_text("Cᴀɴᴄᴇʟʟᴇᴅ.")
             except asyncio.TimeoutError:
                 await query.message.reply_text("Tɪᴍᴇᴏᴜᴛ. Pʟᴇᴀsᴇ ᴛʀʏ ᴀɢᴀɪɴ.")
             except Exception as e:
@@ -401,6 +403,8 @@ async def cb_handler(client, query: CallbackQuery):
                         [InlineKeyboardButton("Hᴏᴍᴇ", callback_data="home"), InlineKeyboardButton("Bᴀᴄᴋ", callback_data="verify_settings")]
                     ])
                 )
+            except ListenCancelled:
+                await query.message.reply_text("Cᴀɴᴄᴇʟʟᴇᴅ.")
             except asyncio.TimeoutError:
                 await query.message.reply_text("Tɪᴍᴇᴏᴜᴛ. Pʟᴇᴀsᴇ ᴛʀʏ ᴀɢᴀɪɴ.")
             except Exception as e:
