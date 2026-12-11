@@ -4,10 +4,10 @@ id_pattern = re.compile(r'^.\d+$')
 
 class Config(object):
     # pyro client config
-    API_ID    = os.environ.get("API_ID", "")
+    API_ID    = int(os.environ.get("API_ID", "0") or 0)
     API_HASH  = os.environ.get("API_HASH", "")
     BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
-    PORT = os.environ.get("PORT", "8980")
+    PORT = int(os.environ.get("PORT", "8980") or 8980)          # Render sets PORT itself (10000)
 
     # database config
     DB_NAME = os.environ.get("DB_NAME", "Cosmic_Bots")     
@@ -15,19 +15,23 @@ class Config(object):
  
     # other configs
     ADMIN_URL = "https://t.me/Prince_Vegeta_36"
-    DUMP_CHANNEL = os.environ.get("DUMP_CHANNEL", "-1003723410492")
-    DUMP = True
+    DUMP_CHANNEL = int(os.environ.get("DUMP_CHANNEL", "-1003723410492") or 0)
+    DUMP = bool(DUMP_CHANNEL)
     BOT_UPTIME  = time.time()
     START_PIC   = os.environ.get("START_PIC", "https://i.ibb.co/ksKJ42nK/979e950d-1d6c-4123-ae7c-efc8bcf9add7.jpg")
     LEADERBOARD_PIC = os.environ.get("LEADERBOARD_PIC", "https://i.ibb.co/5hDt3pkK/6484047a-2433-48e8-a3b4-79f4ce072417.jpg")
     OWNER_ID = int(os.environ.get("OWNER_ID", "7355641270"))
+    # ---- limits for the free Render server (512 MB RAM, 0.1 CPU, small temporary disk) ----
+    MAX_PARALLEL = max(1, int(os.environ.get("MAX_PARALLEL", "1") or 1))                 # files processed at the same time
+    MAX_FILE_SIZE = int(float(os.environ.get("MAX_FILE_SIZE_MB", "700") or 0) * 1024 * 1024)   # 0 = no limit
+    WORKERS = max(4, int(os.environ.get("WORKERS", "16") or 16))                        # update handlers running in parallel
     SUPPORT_CHAT = int(os.environ.get("SUPPORT_CHAT", "-1004471211370"))
-    LOG_CHANNEL = int(os.environ.get("LOG_CHANNEL", ""))
+    LOG_CHANNEL = int(os.environ.get("LOG_CHANNEL", "0") or 0)       # 0 = no log channel (the old code crashed when this was empty)
     FSUB_PIC = os.environ.get("FSUB_PIC", "https://i.ibb.co/prBVPVwz/32fe03fe-6077-44e3-8f08-b7202a032a98.jpg")
     BOT_USERNAME = os.environ.get("BOT_USERNAME", "")
     LEADERBOARD_DELETE_TIMER = 30
     # wes response configuration     
-    WEBHOOK = bool(os.environ.get("WEBHOOK", "True"))
+    WEBHOOK = os.environ.get("WEBHOOK", "True").strip().lower() not in ("false", "0", "no", "off", "")   # bool("False") used to be True
     
     #========================================================================================   
     START_TXT = """<b>ʜᴇʏ! {mention}  
