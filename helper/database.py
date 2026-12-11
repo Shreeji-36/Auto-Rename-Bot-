@@ -10,8 +10,7 @@ class Seishiro:
     def __init__(self, uri, database_name):
         try:
             self._client = motor.motor_asyncio.AsyncIOMotorClient(uri)
-            self._client.server_info()
-            logging.info("Successfully connected to MongoDB")
+            logging.info("MongoDB client created (the real connection test runs in bot.py)")
         except Exception as e:
             logging.error(f"Failed to connect to MongoDB: {e}")
             raise e
