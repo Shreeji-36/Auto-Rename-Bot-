@@ -537,8 +537,8 @@ async def restart_bot(b, m):
     if not is_restarting:
         is_restarting = True
         await m.reply_text("**Hᴇʏ...!! Oᴡɴᴇʀ/Aᴅᴍɪɴ Jᴜsᴛ ʀᴇʟᴀx ɪᴀᴍ ʀᴇsᴛᴀʀᴛɪɴɢ...!!**")
-        b.stop()
-        time.sleep(2)
+        await b.stop()
+        await asyncio.sleep(2)
         os.execl(sys.executable, sys.executable, *sys.argv)
 
 
