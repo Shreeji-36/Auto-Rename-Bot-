@@ -24,6 +24,12 @@ OWNER_ID = Config.OWNER_ID
 FSUB_LINK_EXPIRY = 10
 active_tasks = {}
 
+
+async def _fetch_json(url: str):
+    """HTTP GET without freezing the bot (the old code called requests.get directly, with no time limit)"""
+    resp = await asyncio.to_thread(requests.get, url, timeout=10)
+    return resp.json()
+
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
@@ -705,7 +711,7 @@ async def get_shortlink(link, shortener_num):
         return None
     
     try:
-        resp = requests.get(f"https://{site}/api?api={api}&url={link}").json()
+        resp = await _fetch_json(f"https://{site}/api?api={api}&url={link}")
         if resp.get('status') == 'success' and 'shortenedUrl' in resp:
             return resp['shortenedUrl']
         else:
@@ -714,7 +720,7 @@ async def get_shortlink(link, shortener_num):
     except Exception as e:
         logger.error(f"Error generating shortlink: {e}")
         try:
-            resp = requests.get(f"https://{site}/api?api={api}&url={link}").json()
+            resp = await _fetch_json(f"https://{site}/api?api={api}&url={link}")
             return resp.get('shortenedUrl') if resp.get('status') == 'success' else None
         except Exception as e2:
             logger.error(f"Fallback shortlink failed: {e2}")
