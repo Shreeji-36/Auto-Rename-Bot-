@@ -23,7 +23,7 @@ class Config(object):
     OWNER_ID = int(os.environ.get("OWNER_ID", "7355641270"))
     # ---- limits for the free Render server (512 MB RAM, 0.1 CPU, small temporary disk) ----
     MAX_PARALLEL = max(1, int(os.environ.get("MAX_PARALLEL", "1") or 1))                 # files processed at the same time
-    MAX_FILE_SIZE = int(float(os.environ.get("MAX_FILE_SIZE_MB", "700") or 0) * 1024 * 1024)   # 0 = no limit
+    MAX_FILE_SIZE = int(float(os.environ.get("MAX_FILE_SIZE_MB", "2000") or 0) * 1024 * 1024)   # 0 = no limit
     WORKERS = max(4, int(os.environ.get("WORKERS", "16") or 16))                        # update handlers running in parallel
     SUPPORT_CHAT = int(os.environ.get("SUPPORT_CHAT", "-1004471211370"))
     LOG_CHANNEL = int(os.environ.get("LOG_CHANNEL", "0") or 0)       # 0 = no log channel (the old code crashed when this was empty)
