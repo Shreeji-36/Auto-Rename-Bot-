@@ -1,4 +1,3 @@
-
 import os
 import re
 import json
@@ -656,8 +655,13 @@ async def auto_rename_files(client, message):
                     f"❌ This file is {humanbytes(file_size)}. The limit on this server is {humanbytes(Config.MAX_FILE_SIZE)}.")
                 return
             try:
-                if file_size and shutil.disk_usage(".").free < file_size * 2.2:
-                    await message.reply_text("❌ The server disk is too full for this file right now. Please try again in a few minutes.")
+                free_disk = shutil.disk_usage(".").free
+                need_disk = int((file_size or 0) * 2.2)          # download + the converted copy exist together for a moment
+                if file_size and free_disk < need_disk:
+                    await message.reply_text(
+                        f"❌ Not enough free space on the server for this file right now "
+                        f"(needs about {humanbytes(need_disk)}, free {humanbytes(free_disk)}). "
+                        f"Try again in a few minutes or send a smaller file.")
                     return
             except Exception:
                 pass
@@ -796,6 +800,7 @@ async def auto_rename_files(client, message):
                 await message.reply_chat_action(ChatAction.PLAYING)
                 try:
                     await convert_to_mkv(file_path, metadata_path, user_id)
+                    _drop(download_path)                      # free the disk space of the original before the upload
                     file_path = metadata_path
                 except Exception as e:
                     await msg.edit(f"❌ Eʀʀᴏʀ Dᴜʀɪɴɢ ᴄᴏɴᴠᴇʀᴛɪɴɢ ᴛᴏ ᴍᴋᴠ... {str(e)}")
@@ -817,6 +822,7 @@ async def auto_rename_files(client, message):
                 await message.reply_chat_action(ChatAction.PLAYING)
                 try:
                     await add_metadata(file_path, metadata_path, user_id)
+                    _drop(download_path)                      # the copy with metadata is uploaded: delete the original now
                     file_path = metadata_path
                 except Exception as e:
                     logger.error(f"Failed to add metadata: {e}")
@@ -1041,6 +1047,15 @@ async def end_sequence(client, message: Message):
             await client.delete_messages(chat_id=message.chat.id, message_ids=delete_messages)
         except Exception as e:
             print(f"Error deleting messages: {e}")
+
+def _drop(path):
+    """delete a temporary file right away (disk space is small on the free server)"""
+    try:
+        if path and os.path.exists(path):
+            os.remove(path)
+    except Exception as e:
+        logger.error(f"Could not delete {path}: {e}")
+
 
 async def add_metadata(input_path, output_path, user_id):
     ffmpeg_cmd = shutil.which('ffmpeg')
