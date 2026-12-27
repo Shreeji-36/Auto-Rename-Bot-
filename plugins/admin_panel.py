@@ -1,11 +1,10 @@
-
 from config import *
 from helper.database import *
 from pyrogram.types import Message
 from pyrogram import Client, filters
 from pyrogram.errors import FloodWait, InputUserDeactivated, UserIsBlocked, PeerIdInvalid, MessageTooLong
-import os, re, sys, time, asyncio, logging
-from helper.utils import get_seconds
+import os, re, sys, time, asyncio, logging, shutil
+from helper.utils import get_seconds, humanbytes
 from datetime import datetime, timedelta, date
 from pyrogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from functools import wraps
@@ -553,6 +552,36 @@ async def tutorial(bot, message):
             [InlineKeyboardButton("• Sᴜᴘᴘᴏʀᴛ •", url="https://t.me/Cosmic_Bots_Support"), InlineKeyboardButton("• Mᴀɪɴ ʜᴜʙ •", url="https://t.me/Cosmic_Bots")]
         ])
     )
+
+def _dir_size(path):
+    total = 0
+    for root, _, files in os.walk(path):
+        for f in files:
+            try:
+                total += os.path.getsize(os.path.join(root, f))
+            except OSError:
+                pass
+    return total
+
+
+@Client.on_message(filters.command("disk") & filters.private & admin)
+async def disk_cmd(client, message):
+    """Owner/admin: how much room does this server really have for big files?"""
+    d = shutil.disk_usage(".")
+    tmp = sum(_dir_size(p) for p in ("downloads", "metadata", "processed"))
+    limit = Config.MAX_FILE_SIZE
+    await message.reply_text(
+        "💾 **Server disk**\n\n"
+        f"Total: `{humanbytes(d.total)}`\n"
+        f"Used: `{humanbytes(d.used)}`\n"
+        f"Free: `{humanbytes(d.free)}`\n"
+        f"Temporary rename files right now: `{humanbytes(tmp)}`\n\n"
+        f"Biggest file the bot can take right now: ~`{humanbytes(int(d.free / 2.2))}` "
+        f"(it needs 2.2x the file size while it converts)\n"
+        f"Limit you set (MAX_FILE_SIZE_MB): `{humanbytes(limit) if limit else 'none'}`\n"
+        f"Files at the same time (MAX_PARALLEL): `{Config.MAX_PARALLEL}`"
+    )
+
 
 @Client.on_message(filters.command(["stats", "status"]) & filters.private & admin)
 async def get_stats(bot, message):
